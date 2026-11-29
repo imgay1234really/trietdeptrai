@@ -3,13 +3,13 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Smart Home IoT // Điều Khiển Đèn LED Firebase</title>
+    <title>Smart Home Audio // Điều Khiển Loa Thông Minh</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
     <style>
         body {
             font-family: 'Inter', sans-serif;
-            background: radial-gradient(circle at 50% 0%, #162238 0%, #090d16 55%, #05070c 100%);
+            background: radial-gradient(circle at 50% 0%, #131c36 0%, #090d16 55%, #05070c 100%);
             color: #f8fafc;
             min-height: 100vh;
         }
@@ -24,27 +24,43 @@
             border: 1px solid rgba(148, 163, 184, 0.16);
             box-shadow: 0 24px 48px -12px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.08);
         }
-        /* Hiệu ứng quầng sáng bóng đèn khi BẬT */
-        .bulb-glow-on {
-            filter: drop-shadow(0 0 28px rgba(250, 204, 21, 0.85)) drop-shadow(0 0 60px rgba(245, 158, 11, 0.45));
-            transform: scale(1.04);
+        /* Hiệu ứng hào quang và rung nhẹ màng loa khi BẬT */
+        .speaker-glow-on {
+            filter: drop-shadow(0 0 26px rgba(34, 211, 238, 0.75)) drop-shadow(0 0 55px rgba(168, 85, 247, 0.45));
+            transform: scale(1.03);
         }
-        .bulb-glow-off {
-            filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.6));
+        .speaker-glow-off {
+            filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.65));
             transform: scale(0.98);
+        }
+        @keyframes bassPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.06); }
+        }
+        @keyframes waveRipple {
+            0% { opacity: 0.9; transform: scale(0.96); }
+            100% { opacity: 0.15; transform: scale(1.08); }
+        }
+        .bass-active {
+            transform-origin: 60px 84px;
+            animation: bassPulse 0.75s ease-in-out infinite;
+        }
+        .waves-active {
+            transform-origin: 60px 84px;
+            animation: waveRipple 1.4s ease-out infinite alternate;
         }
         .ambient-aura {
             transition: all 0.6s cubic-bezier(0.22, 1, 0.36, 1);
         }
-        /* Nút bấm nổi khối hiện đại */
+        /* Nút bấm nổi khối hiện đại cho Loa */
         .btn-on {
-            background: linear-gradient(135deg, #f59e0b 0%, #ea580c 100%);
-            box-shadow: 0 10px 25px -5px rgba(245, 158, 11, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+            background: linear-gradient(135deg, #06b6d4 0%, #7c3aed 100%);
+            box-shadow: 0 10px 25px -5px rgba(6, 182, 212, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.3);
         }
         .btn-on:hover:not(:disabled) {
-            filter: brightness(1.1);
+            filter: brightness(1.12);
             transform: translateY(-2px);
-            box-shadow: 0 14px 30px -5px rgba(245, 158, 11, 0.65);
+            box-shadow: 0 14px 30px -5px rgba(34, 211, 238, 0.65);
         }
         .btn-off {
             background: linear-gradient(135deg, #334155 0%, #1e293b 100%);
@@ -70,27 +86,27 @@
     <!-- Container chính -->
     <main class="w-full max-w-xl glass-panel rounded-3xl p-6 sm:p-8 relative overflow-hidden">
 
-        <!-- Hào quang nền thay đổi theo trạng thái đèn -->
+        <!-- Hào quang nền thay đổi theo trạng thái loa -->
         <div id="ambient-bg" class="ambient-aura absolute -top-24 left-1/2 -translate-x-1/2 w-80 h-80 rounded-full bg-slate-700/10 blur-3xl pointer-events-none"></div>
 
         <!-- Header: Tiêu đề & Trạng thái kết nối -->
         <header class="relative z-10 flex flex-wrap items-center justify-between gap-3 pb-6 border-b border-slate-800/80">
             <div class="flex items-center gap-3">
-                <div class="w-10 h-10 rounded-2xl bg-amber-500/15 border border-amber-400/30 flex items-center justify-center text-amber-400">
+                <div class="w-10 h-10 rounded-2xl bg-cyan-500/15 border border-cyan-400/30 flex items-center justify-center text-cyan-400">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path>
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"></path>
                     </svg>
                 </div>
                 <div>
-                    <h1 class="text-lg sm:text-xl font-bold tracking-tight text-white">Smart Home IoT</h1>
-                    <p class="text-xs text-slate-400">Phòng Khách • Node Đèn LED Chính</p>
+                    <h1 class="text-lg sm:text-xl font-bold tracking-tight text-white">Smart Home Audio</h1>
+                    <p class="text-xs text-slate-400">Phòng Khách • Hệ Thống Loa Thông Minh</p>
                 </div>
             </div>
 
             <!-- Huy hiệu trạng thái mạng + nút đồng bộ lại -->
             <div class="flex items-center gap-2">
                 <div id="connection-badge" class="flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-900/90 border border-slate-700/80 text-xs font-medium text-slate-300">
-                    <span id="connection-dot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+                    <span id="connection-dot" class="w-2 h-2 rounded-full bg-cyan-400 animate-pulse"></span>
                     <span id="connection-text">Đang đồng bộ...</span>
                 </div>
                 <button id="btn-sync" onclick="fetchInitialState()" title="Đọc lại trạng thái từ Firebase (GET)"
@@ -102,65 +118,67 @@
             </div>
         </header>
 
-        <!-- Khu vực hiển thị Bóng đèn trực quan -->
+        <!-- Khu vực hiển thị Loa Hi-Fi trực quan -->
         <section class="relative z-10 py-8 flex flex-col items-center text-center">
-            <div id="bulb-wrapper" class="relative w-36 h-36 sm:w-44 sm:h-44 flex items-center justify-center transition-all duration-500 bulb-glow-off">
-                <!-- SVG Bóng Đèn 3D tinh xảo -->
-                <svg viewBox="0 0 120 140" class="w-full h-full overflow-visible">
+            <div id="speaker-wrapper" class="relative w-44 h-40 sm:w-52 sm:h-44 flex items-center justify-center transition-all duration-500 speaker-glow-off">
+                <!-- SVG Loa Hi-Fi & Sóng Âm Thanh Neon -->
+                <svg viewBox="0 0 120 130" class="w-full h-full overflow-visible">
                     <defs>
-                        <radialGradient id="bulbGlassOn" cx="50%" cy="40%" r="55%">
-                            <stop offset="0%" stop-color="#fef9c3" />
-                            <stop offset="45%" stop-color="#facc15" />
-                            <stop offset="85%" stop-color="#ea580c" />
-                            <stop offset="100%" stop-color="#9a3412" />
-                        </radialGradient>
-                        <radialGradient id="bulbGlassOff" cx="40%" cy="35%" r="60%">
-                            <stop offset="0%" stop-color="#475569" stop-opacity="0.45" />
-                            <stop offset="70%" stop-color="#1e293b" stop-opacity="0.85" />
-                            <stop offset="100%" stop-color="#0f172a" stop-opacity="0.95" />
-                        </radialGradient>
-                        <linearGradient id="metalBase" x1="0%" y1="0%" x2="100%" y2="0%">
+                        <linearGradient id="cabinetGrad" x1="0%" y1="0%" x2="100%" y2="100%">
                             <stop offset="0%" stop-color="#334155" />
-                            <stop offset="50%" stop-color="#94a3b8" />
-                            <stop offset="100%" stop-color="#1e293b" />
+                            <stop offset="50%" stop-color="#1e293b" />
+                            <stop offset="100%" stop-color="#0f172a" />
+                        </linearGradient>
+                        <radialGradient id="wooferOn" cx="50%" cy="50%" r="50%">
+                            <stop offset="0%" stop-color="#e0f2fe" />
+                            <stop offset="35%" stop-color="#22d3ee" />
+                            <stop offset="75%" stop-color="#7c3aed" />
+                            <stop offset="100%" stop-color="#1e1b4b" />
+                        </radialGradient>
+                        <radialGradient id="wooferOff" cx="45%" cy="40%" r="55%">
+                            <stop offset="0%" stop-color="#475569" />
+                            <stop offset="65%" stop-color="#1e293b" />
+                            <stop offset="100%" stop-color="#090d16" />
+                        </radialGradient>
+                        <linearGradient id="waveNeon" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="#22d3ee" />
+                            <stop offset="100%" stop-color="#c084fc" />
                         </linearGradient>
                     </defs>
 
-                    <!-- Tia sáng tỏa ra khi BẬT -->
-                    <g id="light-rays" class="opacity-0 transition-opacity duration-500" stroke="#fde047" stroke-width="2.5" stroke-linecap="round">
-                        <line x1="60" y1="4" x2="60" y2="14" />
-                        <line x1="20" y1="20" x2="27" y2="27" />
-                        <line x1="100" y1="20" x2="93" y2="27" />
-                        <line x1="6" y1="56" x2="16" y2="56" />
-                        <line x1="114" y1="56" x2="104" y2="56" />
+                    <!-- Sóng âm thanh lan tỏa hai bên khi loa BẬT -->
+                    <g id="sound-waves" class="opacity-0 transition-opacity duration-500" fill="none" stroke="url(#waveNeon)" stroke-linecap="round">
+                        <!-- Sóng bên trái -->
+                        <path d="M22 52 C12 64 12 86 22 98" stroke-width="2.6" />
+                        <path d="M12 42 C-2 60 -2 90 12 108" stroke-width="2.2" opacity="0.75" />
+                        <path d="M2 32 C-16 56 -16 94 2 118" stroke-width="1.8" opacity="0.45" />
+                        <!-- Sóng bên phải -->
+                        <path d="M98 52 C108 64 108 86 98 98" stroke-width="2.6" />
+                        <path d="M108 42 C122 60 122 90 108 108" stroke-width="2.2" opacity="0.75" />
+                        <path d="M118 32 C136 56 136 94 118 118" stroke-width="1.8" opacity="0.45" />
                     </g>
 
-                    <!-- Bầu thủy tinh bóng đèn -->
-                    <path id="bulb-glass"
-                        d="M60 20 C36 20 22 37 22 57 C22 72 32 82 39 94 C41 97 42 101 42 104 L78 104 C78 101 79 97 81 94 C88 82 98 72 98 57 C98 37 84 20 60 20 Z"
-                        fill="url(#bulbGlassOff)"
-                        stroke="rgba(255,255,255,0.22)"
-                        stroke-width="1.5"
-                        class="transition-all duration-500" />
+                    <!-- Thùng loa Hi-Fi -->
+                    <rect x="30" y="12" width="60" height="106" rx="14" fill="url(#cabinetGrad)" stroke="rgba(148,163,184,0.3)" stroke-width="1.5" />
+                    <rect x="34" y="16" width="52" height="98" rx="11" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="1" />
 
-                    <!-- Dây tóc LED bên trong -->
-                    <path id="bulb-filament"
-                        d="M50 104 L50 74 L55 66 L60 74 L65 66 L70 74 L70 104"
-                        fill="none"
-                        stroke="#64748b"
-                        stroke-width="2.5"
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        class="transition-colors duration-300" />
+                    <!-- Đèn LED chỉ báo trên đỉnh loa -->
+                    <rect id="speaker-led-bar" x="48" y="21" width="24" height="3" rx="1.5" fill="#475569" class="transition-colors duration-300" />
 
-                    <!-- Phản chiếu bóng kính -->
-                    <path d="M35 42 C35 32 44 27 52 27" fill="none" stroke="rgba(255,255,255,0.35)" stroke-width="2.5" stroke-linecap="round" />
+                    <!-- Loa Tweeter (loa treble phía trên) -->
+                    <circle cx="60" cy="40" r="10" fill="#0f172a" stroke="#475569" stroke-width="1.5" />
+                    <circle id="tweeter-core" cx="60" cy="40" r="4" fill="#64748b" class="transition-colors duration-300" />
 
-                    <!-- Đui đèn kim loại -->
-                    <rect x="43" y="104" width="34" height="7" rx="3" fill="url(#metalBase)" />
-                    <rect x="45" y="112" width="30" height="7" rx="3" fill="url(#metalBase)" />
-                    <rect x="47" y="120" width="26" height="6" rx="3" fill="url(#metalBase)" />
-                    <path d="M51 126 L69 126 L64 133 C62 135 58 135 56 133 Z" fill="#475569" />
+                    <!-- Màng loa Bass (Woofer lớn phía dưới) -->
+                    <g id="woofer-group">
+                        <circle cx="60" cy="84" r="23" fill="#090d16" stroke="#334155" stroke-width="2" />
+                        <circle id="woofer-cone" cx="60" cy="84" r="19" fill="url(#wooferOff)" stroke="rgba(255,255,255,0.15)" stroke-width="1" />
+                        <circle id="woofer-cap" cx="60" cy="84" r="7.5" fill="#1e293b" stroke="rgba(255,255,255,0.25)" stroke-width="1" />
+                    </g>
+
+                    <!-- Chân đế chống rung -->
+                    <rect x="37" y="118" width="12" height="4" rx="2" fill="#334155" />
+                    <rect x="71" y="118" width="12" height="4" rx="2" fill="#334155" />
                 </svg>
             </div>
 
@@ -174,26 +192,26 @@
             </div>
         </section>
 
-        <!-- Hai nút điều khiển BẬT (true) / TẮT (false) -->
+        <!-- Hai nút điều khiển BẬT LOA (true) / TẮT LOA (false) -->
         <section class="relative z-10 grid grid-cols-2 gap-4 mb-6">
-            <button id="btn-turn-on" onclick="sendLedCommand(true)"
+            <button id="btn-turn-on" onclick="sendSpeakerCommand(true)"
                 class="btn-on py-4 px-5 rounded-2xl font-bold text-white flex flex-col items-center justify-center gap-1 transition-all duration-200">
                 <div class="flex items-center gap-2 text-base sm:text-lg">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"></path>
                     </svg>
-                    <span>BẬT ĐÈN</span>
+                    <span>BẬT LOA</span>
                 </div>
-                <span class="font-mono-code text-[11px] text-amber-100/85 bg-black/20 px-2.5 py-0.5 rounded-md">PUT: true</span>
+                <span class="font-mono-code text-[11px] text-cyan-100/90 bg-black/25 px-2.5 py-0.5 rounded-md">PUT: true</span>
             </button>
 
-            <button id="btn-turn-off" onclick="sendLedCommand(false)"
+            <button id="btn-turn-off" onclick="sendSpeakerCommand(false)"
                 class="btn-off py-4 px-5 rounded-2xl font-bold text-slate-200 flex flex-col items-center justify-center gap-1 transition-all duration-200">
                 <div class="flex items-center gap-2 text-base sm:text-lg">
                     <svg class="w-5 h-5 text-rose-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636"></path>
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15zM17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2"></path>
                     </svg>
-                    <span>TẮT ĐÈN</span>
+                    <span>TẮT LOA</span>
                 </div>
                 <span class="font-mono-code text-[11px] text-slate-400 bg-black/30 px-2.5 py-0.5 rounded-md">PUT: false</span>
             </button>
@@ -223,7 +241,7 @@
 
     <script>
         // Đường dẫn chính xác tới node led.json trên Firebase Realtime Database
-        const FIREBASE_LED_URL = 'https://function-646a4-default-rtdb.asia-southeast1.firebasedatabase.app/led.json';
+        const FIREBASE_SPEAKER_URL = 'https://function-646a4-default-rtdb.asia-southeast1.firebasedatabase.app/led.json';
 
         // Tham chiếu các phần tử giao diện
         const btnOn = document.getElementById('btn-turn-on');
@@ -231,10 +249,13 @@
         const btnSync = document.getElementById('btn-sync');
         const syncIcon = document.getElementById('sync-icon');
 
-        const bulbWrapper = document.getElementById('bulb-wrapper');
-        const bulbGlass = document.getElementById('bulb-glass');
-        const bulbFilament = document.getElementById('bulb-filament');
-        const lightRays = document.getElementById('light-rays');
+        const speakerWrapper = document.getElementById('speaker-wrapper');
+        const soundWaves = document.getElementById('sound-waves');
+        const speakerLedBar = document.getElementById('speaker-led-bar');
+        const tweeterCore = document.getElementById('tweeter-core');
+        const wooferGroup = document.getElementById('woofer-group');
+        const wooferCone = document.getElementById('woofer-cone');
+        const wooferCap = document.getElementById('woofer-cap');
         const ambientBg = document.getElementById('ambient-bg');
 
         const statusPill = document.getElementById('status-pill');
@@ -278,39 +299,47 @@
         }
 
         /**
-         * Cập nhật giao diện bóng đèn theo giá trị boolean (true / false)
+         * Cập nhật giao diện Loa Thông Minh theo giá trị boolean (true / false)
          */
-        function updateLedUI(isOn) {
+        function updateSpeakerUI(isOn) {
             const active = Boolean(isOn);
 
             if (active) {
-                // Trạng thái BẬT (true)
-                bulbWrapper.classList.remove('bulb-glow-off');
-                bulbWrapper.classList.add('bulb-glow-on');
-                bulbGlass.setAttribute('fill', 'url(#bulbGlassOn)');
-                bulbFilament.setAttribute('stroke', '#ffffff');
-                lightRays.classList.remove('opacity-0');
-                lightRays.classList.add('opacity-100');
+                // Trạng thái BẬT LOA (true)
+                speakerWrapper.classList.remove('speaker-glow-off');
+                speakerWrapper.classList.add('speaker-glow-on');
+                soundWaves.classList.remove('opacity-0');
+                soundWaves.classList.add('opacity-100', 'waves-active');
 
-                ambientBg.className = 'ambient-aura absolute -top-24 left-1/2 -translate-x-1/2 w-96 h-96 rounded-full bg-amber-500/20 blur-3xl pointer-events-none';
+                speakerLedBar.setAttribute('fill', '#22d3ee');
+                tweeterCore.setAttribute('fill', '#22d3ee');
+                wooferGroup.classList.add('bass-active');
+                wooferCone.setAttribute('fill', 'url(#wooferOn)');
+                wooferCap.setAttribute('fill', '#0e7490');
 
-                statusPill.className = 'inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-bold tracking-widest uppercase bg-amber-500/20 text-amber-300 border border-amber-400/50 shadow-[0_0_20px_rgba(245,158,11,0.25)] transition-all duration-300';
-                statusDot.className = 'w-2.5 h-2.5 rounded-full bg-amber-400 animate-ping';
-                statusLabel.textContent = 'ĐÈN ĐANG BẬT (TRUE)';
+                ambientBg.className = 'ambient-aura absolute -top-24 left-1/2 -translate-x-1/2 w-96 h-96 rounded-full bg-cyan-500/20 blur-3xl pointer-events-none';
+
+                statusPill.className = 'inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-bold tracking-widest uppercase bg-cyan-500/20 text-cyan-300 border border-cyan-400/50 shadow-[0_0_20px_rgba(34,211,238,0.28)] transition-all duration-300';
+                statusDot.className = 'w-2.5 h-2.5 rounded-full bg-cyan-400 animate-ping';
+                statusLabel.textContent = 'LOA ĐANG BẬT - PHÁT ÂM THANH (TRUE)';
             } else {
-                // Trạng thái TẮT (false)
-                bulbWrapper.classList.remove('bulb-glow-on');
-                bulbWrapper.classList.add('bulb-glow-off');
-                bulbGlass.setAttribute('fill', 'url(#bulbGlassOff)');
-                bulbFilament.setAttribute('stroke', '#64748b');
-                lightRays.classList.remove('opacity-100');
-                lightRays.classList.add('opacity-0');
+                // Trạng thái TẮT LOA (false)
+                speakerWrapper.classList.remove('speaker-glow-on');
+                speakerWrapper.classList.add('speaker-glow-off');
+                soundWaves.classList.remove('opacity-100', 'waves-active');
+                soundWaves.classList.add('opacity-0');
+
+                speakerLedBar.setAttribute('fill', '#475569');
+                tweeterCore.setAttribute('fill', '#64748b');
+                wooferGroup.classList.remove('bass-active');
+                wooferCone.setAttribute('fill', 'url(#wooferOff)');
+                wooferCap.setAttribute('fill', '#1e293b');
 
                 ambientBg.className = 'ambient-aura absolute -top-24 left-1/2 -translate-x-1/2 w-80 h-80 rounded-full bg-slate-700/10 blur-3xl pointer-events-none';
 
                 statusPill.className = 'inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-bold tracking-widest uppercase bg-slate-800/90 text-slate-400 border border-slate-700 transition-all duration-300';
                 statusDot.className = 'w-2 h-2 rounded-full bg-slate-500';
-                statusLabel.textContent = 'ĐÈN ĐANG TẮT (FALSE)';
+                statusLabel.textContent = 'LOA ĐÃ TẮT (FALSE)';
             }
 
             connDot.className = 'w-2 h-2 rounded-full bg-emerald-400';
@@ -322,16 +351,16 @@
 
         /**
          * Hàm gửi giá trị true/false về Firebase bằng fetch() và phương thức PUT
-         * @param {boolean} state - true để bật, false để tắt
+         * @param {boolean} state - true để bật loa, false để tắt loa
          */
-        async function sendLedCommand(state) {
+        async function sendSpeakerCommand(state) {
             setLoading(true);
             showError(null);
             httpStatusBadge.textContent = 'PUTTING...';
-            httpStatusBadge.className = 'font-mono-code text-[11px] px-2 py-0.5 rounded bg-amber-500/20 text-amber-300';
+            httpStatusBadge.className = 'font-mono-code text-[11px] px-2 py-0.5 rounded bg-cyan-500/20 text-cyan-300';
 
             try {
-                const response = await fetch(FIREBASE_LED_URL, {
+                const response = await fetch(FIREBASE_SPEAKER_URL, {
                     method: 'PUT',
                     headers: {
                         'Content-Type': 'application/json'
@@ -346,10 +375,10 @@
                 const resultData = await response.json();
 
                 // Cập nhật giao diện & log phản hồi
-                updateLedUI(resultData);
+                updateSpeakerUI(resultData);
                 httpStatusBadge.textContent = `HTTP ${response.status} OK`;
                 httpStatusBadge.className = 'font-mono-code text-[11px] px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300';
-                apiLog.textContent = `> Method: PUT\n> Payload gửi đi: ${JSON.stringify(state)}\n> Phản hồi Firebase: ${JSON.stringify(resultData)}`;
+                apiLog.textContent = `> Method: PUT\n> Payload gửi đi: ${JSON.stringify(state)} (${state ? 'BẬT LOA' : 'TẮT LOA'})\n> Phản hồi Firebase: ${JSON.stringify(resultData)}`;
             } catch (error) {
                 console.error('Lỗi khi gửi PUT request:', error);
                 showError(error.message || 'Không thể kết nối tới Firebase Realtime Database.');
@@ -370,7 +399,7 @@
             httpStatusBadge.textContent = 'GETTING...';
 
             try {
-                const response = await fetch(FIREBASE_LED_URL, {
+                const response = await fetch(FIREBASE_SPEAKER_URL, {
                     method: 'GET'
                 });
 
@@ -379,9 +408,9 @@
                 }
 
                 const currentData = await response.json();
-                const ledState = Boolean(currentData);
+                const speakerState = Boolean(currentData);
 
-                updateLedUI(ledState);
+                updateSpeakerUI(speakerState);
                 httpStatusBadge.textContent = `HTTP ${response.status} OK`;
                 httpStatusBadge.className = 'font-mono-code text-[11px] px-2 py-0.5 rounded bg-cyan-500/20 text-cyan-300';
                 apiLog.textContent = `> Method: GET (Đồng bộ khởi tạo)\n> Giá trị hiện tại trên DB: ${JSON.stringify(currentData)}`;
