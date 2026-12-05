@@ -1,432 +1,984 @@
 <!DOCTYPE html>
-<html lang="vi">
+<html lang="vi" class="dark">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Smart Home Audio // Điều Khiển Loa Thông Minh</title>
+    <title>HỆ THỐNG ĐIỀU KHIỂN CẢNH BÁO TRUNG TÂM // COMMAND CENTER</title>
+    
+    <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    
+    <!-- Google Fonts: Orbitron (Sci-Fi Headers), JetBrains Mono (Terminal/Data), Inter (UI Text) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Orbitron:wght@500;700;900&display=swap" rel="stylesheet">
+    
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Tone.js for subtle futuristic UI audio feedback -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                        display: ['Orbitron', 'sans-serif'],
+                    },
+                    colors: {
+                        cyber: {
+                            bg: '#05080f',
+                            panel: 'rgba(13, 20, 36, 0.72)',
+                            border: 'rgba(56, 189, 248, 0.2)',
+                            cyan: '#00f3ff',
+                            red: '#ff2a5f',
+                            amber: '#ff9d00',
+                            yellow: '#facc15',
+                            emerald: '#10b981'
+                        }
+                    },
+                    animation: {
+                        'spin-slow': 'spin 12s linear infinite',
+                        'spin-reverse': 'spin 8s linear infinite reverse',
+                        'pulse-fast': 'pulse 1s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'scanline': 'scanline 6s linear infinite',
+                    },
+                    keyframes: {
+                        scanline: {
+                            '0%': { transform: 'translateY(-100%)' },
+                            '100%': { transform: 'translateY(100vh)' }
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
     <style>
+        /* Custom High-Tech Background Grid & Effects */
         body {
-            font-family: 'Inter', sans-serif;
-            background: radial-gradient(circle at 50% 0%, #131c36 0%, #090d16 55%, #05070c 100%);
-            color: #f8fafc;
-            min-height: 100vh;
+            background-color: #05080f;
+            background-image: 
+                radial-gradient(circle at 50% 0%, rgba(0, 243, 255, 0.08) 0%, transparent 55%),
+                radial-gradient(circle at 85% 85%, rgba(255, 42, 95, 0.06) 0%, transparent 45%),
+                linear-gradient(rgba(14, 165, 233, 0.05) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(14, 165, 233, 0.05) 1px, transparent 1px);
+            background-size: 100% 100%, 100% 100%, 36px 36px, 36px 36px;
+            color: #e2e8f0;
+            overflow-x: hidden;
         }
-        .font-mono-code {
-            font-family: 'JetBrains Mono', monospace;
+
+        /* Glassmorphism Panels with Chamfered Corners feel */
+        .cyber-glass {
+            background: rgba(11, 17, 30, 0.75);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(56, 189, 248, 0.22);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.65), inset 0 0 20px rgba(0, 243, 255, 0.03);
         }
-        /* Hiệu ứng thẻ kính mờ Glassmorphism */
-        .glass-panel {
-            background: rgba(15, 23, 42, 0.65);
-            backdrop-filter: blur(18px);
-            -webkit-backdrop-filter: blur(18px);
-            border: 1px solid rgba(148, 163, 184, 0.16);
-            box-shadow: 0 24px 48px -12px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+
+        /* Corner Brackets Decoration */
+        .corner-bracket {
+            position: relative;
         }
-        /* Hiệu ứng hào quang và rung nhẹ màng loa khi BẬT */
-        .speaker-glow-on {
-            filter: drop-shadow(0 0 26px rgba(34, 211, 238, 0.75)) drop-shadow(0 0 55px rgba(168, 85, 247, 0.45));
-            transform: scale(1.03);
+        .corner-bracket::before, .corner-bracket::after {
+            content: '';
+            position: absolute;
+            width: 12px;
+            height: 12px;
+            border-color: rgba(0, 243, 255, 0.6);
+            border-style: solid;
+            pointer-events: none;
+            transition: all 0.3s ease;
         }
-        .speaker-glow-off {
-            filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.65));
-            transform: scale(0.98);
+        .corner-bracket::before {
+            top: -1px;
+            left: -1px;
+            border-width: 2px 0 0 2px;
         }
-        @keyframes bassPulse {
-            0%, 100% { transform: scale(1); }
-            50% { transform: scale(1.06); }
+        .corner-bracket::after {
+            bottom: -1px;
+            right: -1px;
+            border-width: 0 2px 2px 0;
         }
-        @keyframes waveRipple {
-            0% { opacity: 0.9; transform: scale(0.96); }
-            100% { opacity: 0.15; transform: scale(1.08); }
+
+        /* Radar Pulse Ring Animation */
+        @keyframes radarRipple {
+            0% {
+                transform: scale(0.85);
+                opacity: 0.85;
+            }
+            100% {
+                transform: scale(1.95);
+                opacity: 0;
+            }
         }
-        .bass-active {
-            transform-origin: 60px 84px;
-            animation: bassPulse 0.75s ease-in-out infinite;
+        .radar-ripple {
+            animation: radarRipple 2.2s cubic-bezier(0.16, 1, 0.3, 1) infinite;
         }
-        .waves-active {
-            transform-origin: 60px 84px;
-            animation: waveRipple 1.4s ease-out infinite alternate;
+
+        /* Critical Level 4 Emergency Pulse */
+        @keyframes criticalFlash {
+            0%, 100% {
+                box-shadow: 0 0 25px rgba(255, 42, 95, 0.45), inset 0 0 15px rgba(255, 42, 95, 0.3);
+                border-color: rgba(255, 42, 95, 0.9);
+            }
+            50% {
+                box-shadow: 0 0 45px rgba(255, 42, 95, 0.85), inset 0 0 25px rgba(255, 42, 95, 0.6);
+                border-color: #ffffff;
+            }
         }
-        .ambient-aura {
-            transition: all 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+        .critical-active-glow {
+            animation: criticalFlash 1.1s infinite ease-in-out;
         }
-        /* Nút bấm nổi khối hiện đại cho Loa */
-        .btn-on {
-            background: linear-gradient(135deg, #06b6d4 0%, #7c3aed 100%);
-            box-shadow: 0 10px 25px -5px rgba(6, 182, 212, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+
+        /* Custom Scrollbar for Terminal Logs */
+        .terminal-scroll::-webkit-scrollbar {
+            width: 6px;
         }
-        .btn-on:hover:not(:disabled) {
-            filter: brightness(1.12);
-            transform: translateY(-2px);
-            box-shadow: 0 14px 30px -5px rgba(34, 211, 238, 0.65);
+        .terminal-scroll::-webkit-scrollbar-track {
+            background: rgba(5, 8, 15, 0.8);
+            border-radius: 4px;
         }
-        .btn-off {
-            background: linear-gradient(135deg, #334155 0%, #1e293b 100%);
-            border: 1px solid rgba(148, 163, 184, 0.25);
-            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+        .terminal-scroll::-webkit-scrollbar-thumb {
+            background: rgba(56, 189, 248, 0.35);
+            border-radius: 4px;
         }
-        .btn-off:hover:not(:disabled) {
-            background: linear-gradient(135deg, #475569 0%, #334155 100%);
-            border-color: rgba(248, 113, 113, 0.5);
-            transform: translateY(-2px);
+        .terminal-scroll::-webkit-scrollbar-thumb:hover {
+            background: rgba(0, 243, 255, 0.65);
         }
-        button:active:not(:disabled) {
-            transform: translateY(1px) !important;
+
+        /* Button Active Tactile Press */
+        .cmd-btn {
+            transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
         }
-        button:disabled {
-            opacity: 0.55;
-            cursor: not-allowed;
+        .cmd-btn:active:not(:disabled) {
+            transform: scale(0.97);
         }
     </style>
 </head>
-<body class="flex items-center justify-center p-4 sm:p-6">
+<body class="min-h-screen flex flex-col justify-between selection:bg-cyan-500/30 selection:text-cyan-200">
 
-    <!-- Container chính -->
-    <main class="w-full max-w-xl glass-panel rounded-3xl p-6 sm:p-8 relative overflow-hidden">
+    <!-- Subtle Scanline Overlay -->
+    <div class="fixed inset-0 pointer-events-none z-50 overflow-hidden opacity-15">
+        <div class="w-full h-1 bg-gradient-to-r from-transparent via-cyan-400 to-transparent animate-scanline"></div>
+    </div>
 
-        <!-- Hào quang nền thay đổi theo trạng thái loa -->
-        <div id="ambient-bg" class="ambient-aura absolute -top-24 left-1/2 -translate-x-1/2 w-80 h-80 rounded-full bg-slate-700/10 blur-3xl pointer-events-none"></div>
-
-        <!-- Header: Tiêu đề & Trạng thái kết nối -->
-        <header class="relative z-10 flex flex-wrap items-center justify-between gap-3 pb-6 border-b border-slate-800/80">
-            <div class="flex items-center gap-3">
-                <div class="w-10 h-10 rounded-2xl bg-cyan-500/15 border border-cyan-400/30 flex items-center justify-center text-cyan-400">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"></path>
-                    </svg>
+    <!-- TOP COMMAND BAR / HEADER -->
+    <header class="w-full border-b border-cyan-500/20 bg-slate-950/80 backdrop-blur-md sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-wrap items-center justify-between gap-4">
+            
+            <!-- Brand & Title -->
+            <div class="flex items-center gap-3.5">
+                <div class="relative flex items-center justify-center w-11 h-11 rounded-xl bg-cyan-500/10 border border-cyan-400/40 shadow-[0_0_15px_rgba(0,243,255,0.25)]">
+                    <i class="fa-solid fa-satellite-dish text-cyan-400 text-lg"></i>
+                    <span class="absolute -top-1 -right-1 flex h-2.5 w-2.5">
+                        <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-cyan-400 opacity-75"></span>
+                        <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-cyan-500"></span>
+                    </span>
                 </div>
                 <div>
-                    <h1 class="text-lg sm:text-xl font-bold tracking-tight text-white">Smart Home Audio</h1>
-                    <p class="text-xs text-slate-400">Phòng Khách • Hệ Thống Loa Thông Minh</p>
+                    <div class="flex items-center gap-2">
+                        <h1 class="font-display font-bold text-base sm:text-xl tracking-wider text-white uppercase">
+                            AEGIS <span class="text-cyan-400">COMMAND</span>
+                        </h1>
+                        <span class="hidden sm:inline-block text-[10px] font-mono px-2 py-0.5 rounded bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">
+                            v4.2 RTDB
+                        </span>
+                    </div>
+                    <p class="text-xs text-slate-400 font-mono">TRUNG TÂM ĐIỀU KHIỂN CẢNH BÁO TỪ XA</p>
                 </div>
             </div>
 
-            <!-- Huy hiệu trạng thái mạng + nút đồng bộ lại -->
-            <div class="flex items-center gap-2">
-                <div id="connection-badge" class="flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-900/90 border border-slate-700/80 text-xs font-medium text-slate-300">
-                    <span id="connection-dot" class="w-2 h-2 rounded-full bg-cyan-400 animate-pulse"></span>
-                    <span id="connection-text">Đang đồng bộ...</span>
-                </div>
-                <button id="btn-sync" onclick="fetchInitialState()" title="Đọc lại trạng thái từ Firebase (GET)"
-                    class="p-2 rounded-xl bg-slate-800/80 hover:bg-slate-700/80 border border-slate-700 text-slate-300 hover:text-white transition">
-                    <svg id="sync-icon" class="w-4 h-4 transition-transform duration-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
-                    </svg>
+            <!-- Network Status, Endpoint Pill & Controls -->
+            <div class="flex items-center gap-2.5 sm:gap-3 ml-auto">
+                <!-- Audio Toggle -->
+                <button id="soundToggleBtn" onclick="toggleSound()" title="Bật/Tắt âm thanh phản hồi"
+                    class="p-2.5 rounded-xl bg-slate-900/90 border border-slate-700/80 hover:border-cyan-400/50 text-cyan-400 transition-colors flex items-center justify-center">
+                    <i id="soundIcon" class="fa-solid fa-volume-high text-sm"></i>
                 </button>
-            </div>
-        </header>
 
-        <!-- Khu vực hiển thị Loa Hi-Fi trực quan -->
-        <section class="relative z-10 py-8 flex flex-col items-center text-center">
-            <div id="speaker-wrapper" class="relative w-44 h-40 sm:w-52 sm:h-44 flex items-center justify-center transition-all duration-500 speaker-glow-off">
-                <!-- SVG Loa Hi-Fi & Sóng Âm Thanh Neon -->
-                <svg viewBox="0 0 120 130" class="w-full h-full overflow-visible">
-                    <defs>
-                        <linearGradient id="cabinetGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                            <stop offset="0%" stop-color="#334155" />
-                            <stop offset="50%" stop-color="#1e293b" />
-                            <stop offset="100%" stop-color="#0f172a" />
-                        </linearGradient>
-                        <radialGradient id="wooferOn" cx="50%" cy="50%" r="50%">
-                            <stop offset="0%" stop-color="#e0f2fe" />
-                            <stop offset="35%" stop-color="#22d3ee" />
-                            <stop offset="75%" stop-color="#7c3aed" />
-                            <stop offset="100%" stop-color="#1e1b4b" />
-                        </radialGradient>
-                        <radialGradient id="wooferOff" cx="45%" cy="40%" r="55%">
-                            <stop offset="0%" stop-color="#475569" />
-                            <stop offset="65%" stop-color="#1e293b" />
-                            <stop offset="100%" stop-color="#090d16" />
-                        </radialGradient>
-                        <linearGradient id="waveNeon" x1="0%" y1="0%" x2="100%" y2="100%">
-                            <stop offset="0%" stop-color="#22d3ee" />
-                            <stop offset="100%" stop-color="#c084fc" />
-                        </linearGradient>
-                    </defs>
+                <!-- Refresh / Sync GET Button -->
+                <button id="syncBtn" onclick="fetchCurrentStatus(true)" 
+                    class="px-3.5 py-2 rounded-xl bg-cyan-500/10 hover:bg-cyan-500/20 border border-cyan-500/40 text-cyan-300 font-mono text-xs font-semibold flex items-center gap-2 transition-all shadow-[0_0_12px_rgba(0,243,255,0.15)] active:scale-95">
+                    <i id="syncIcon" class="fa-solid fa-rotate"></i>
+                    <span class="hidden sm:inline">ĐỒNG BỘ (GET)</span>
+                </button>
 
-                    <!-- Sóng âm thanh lan tỏa hai bên khi loa BẬT -->
-                    <g id="sound-waves" class="opacity-0 transition-opacity duration-500" fill="none" stroke="url(#waveNeon)" stroke-linecap="round">
-                        <!-- Sóng bên trái -->
-                        <path d="M22 52 C12 64 12 86 22 98" stroke-width="2.6" />
-                        <path d="M12 42 C-2 60 -2 90 12 108" stroke-width="2.2" opacity="0.75" />
-                        <path d="M2 32 C-16 56 -16 94 2 118" stroke-width="1.8" opacity="0.45" />
-                        <!-- Sóng bên phải -->
-                        <path d="M98 52 C108 64 108 86 98 98" stroke-width="2.6" />
-                        <path d="M108 42 C122 60 122 90 108 108" stroke-width="2.2" opacity="0.75" />
-                        <path d="M118 32 C136 56 136 94 118 118" stroke-width="1.8" opacity="0.45" />
-                    </g>
-
-                    <!-- Thùng loa Hi-Fi -->
-                    <rect x="30" y="12" width="60" height="106" rx="14" fill="url(#cabinetGrad)" stroke="rgba(148,163,184,0.3)" stroke-width="1.5" />
-                    <rect x="34" y="16" width="52" height="98" rx="11" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="1" />
-
-                    <!-- Đèn LED chỉ báo trên đỉnh loa -->
-                    <rect id="speaker-led-bar" x="48" y="21" width="24" height="3" rx="1.5" fill="#475569" class="transition-colors duration-300" />
-
-                    <!-- Loa Tweeter (loa treble phía trên) -->
-                    <circle cx="60" cy="40" r="10" fill="#0f172a" stroke="#475569" stroke-width="1.5" />
-                    <circle id="tweeter-core" cx="60" cy="40" r="4" fill="#64748b" class="transition-colors duration-300" />
-
-                    <!-- Màng loa Bass (Woofer lớn phía dưới) -->
-                    <g id="woofer-group">
-                        <circle cx="60" cy="84" r="23" fill="#090d16" stroke="#334155" stroke-width="2" />
-                        <circle id="woofer-cone" cx="60" cy="84" r="19" fill="url(#wooferOff)" stroke="rgba(255,255,255,0.15)" stroke-width="1" />
-                        <circle id="woofer-cap" cx="60" cy="84" r="7.5" fill="#1e293b" stroke="rgba(255,255,255,0.25)" stroke-width="1" />
-                    </g>
-
-                    <!-- Chân đế chống rung -->
-                    <rect x="37" y="118" width="12" height="4" rx="2" fill="#334155" />
-                    <rect x="71" y="118" width="12" height="4" rx="2" fill="#334155" />
-                </svg>
-            </div>
-
-            <!-- Nhãn trạng thái lớn -->
-            <div class="mt-4">
-                <span id="status-pill" class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-bold tracking-widest uppercase bg-slate-800/90 text-slate-400 border border-slate-700 transition-all duration-300">
-                    <span id="status-dot" class="w-2 h-2 rounded-full bg-slate-500"></span>
-                    <span id="status-label">ĐANG KIỂM TRA...</span>
-                </span>
-                <p id="last-updated" class="text-xs text-slate-400 mt-2.5">Chưa có dữ liệu đồng bộ</p>
-            </div>
-        </section>
-
-        <!-- Hai nút điều khiển BẬT LOA (true) / TẮT LOA (false) -->
-        <section class="relative z-10 grid grid-cols-2 gap-4 mb-6">
-            <button id="btn-turn-on" onclick="sendSpeakerCommand(true)"
-                class="btn-on py-4 px-5 rounded-2xl font-bold text-white flex flex-col items-center justify-center gap-1 transition-all duration-200">
-                <div class="flex items-center gap-2 text-base sm:text-lg">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"></path>
-                    </svg>
-                    <span>BẬT LOA</span>
+                <!-- Connection Status Badge -->
+                <div id="connectionBadge" class="px-3 py-2 rounded-xl bg-emerald-950/60 border border-emerald-500/40 flex items-center gap-2">
+                    <span id="connDot" class="w-2.5 h-2.5 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]"></span>
+                    <span id="connText" class="font-mono text-xs font-semibold text-emerald-300 tracking-wide">ONLINE</span>
                 </div>
-                <span class="font-mono-code text-[11px] text-cyan-100/90 bg-black/25 px-2.5 py-0.5 rounded-md">PUT: true</span>
-            </button>
-
-            <button id="btn-turn-off" onclick="sendSpeakerCommand(false)"
-                class="btn-off py-4 px-5 rounded-2xl font-bold text-slate-200 flex flex-col items-center justify-center gap-1 transition-all duration-200">
-                <div class="flex items-center gap-2 text-base sm:text-lg">
-                    <svg class="w-5 h-5 text-rose-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15zM17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2"></path>
-                    </svg>
-                    <span>TẮT LOA</span>
-                </div>
-                <span class="font-mono-code text-[11px] text-slate-400 bg-black/30 px-2.5 py-0.5 rounded-md">PUT: false</span>
-            </button>
-        </section>
-
-        <!-- Hộp thông báo lỗi (ẩn mặc định) -->
-        <div id="error-box" class="hidden relative z-10 mb-5 p-3.5 rounded-2xl bg-rose-950/70 border border-rose-500/40 text-rose-200 text-xs flex items-start gap-2.5">
-            <svg class="w-4 h-4 text-rose-400 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-            </svg>
-            <div id="error-message">Lỗi kết nối đến máy chủ Firebase.</div>
+            </div>
         </div>
 
-        <!-- Bảng giám sát API / Nhật ký phản hồi Firebase -->
-        <section class="relative z-10 bg-slate-950/80 border border-slate-800/90 rounded-2xl p-4">
-            <div class="flex items-center justify-between mb-2">
-                <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Firebase Realtime Database Log</span>
-                <span id="http-status-badge" class="font-mono-code text-[11px] px-2 py-0.5 rounded bg-slate-800 text-cyan-400">READY</span>
+        <!-- Endpoint Bar -->
+        <div class="bg-slate-900/70 border-t border-slate-800/80 px-4 py-1.5">
+            <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono text-slate-400">
+                <div class="flex items-center gap-2 truncate max-w-full">
+                    <span class="text-cyan-400 font-semibold shrink-0"><i class="fa-solid fa-link mr-1"></i>ENDPOINT:</span>
+                    <code id="endpointUrlDisplay" class="text-slate-300 truncate select-all">https://function-646a4-default-rtdb.asia-southeast1.firebasedatabase.app/led.json</code>
+                    <button onclick="copyEndpoint()" class="text-slate-400 hover:text-cyan-400 transition-colors shrink-0 ml-1" title="Sao chép URL">
+                        <i class="fa-regular fa-copy"></i>
+                    </button>
+                </div>
+                <div class="hidden md:flex items-center gap-4 shrink-0">
+                    <span>METHOD: <strong class="text-amber-400">PUT / GET</strong></span>
+                    <span id="liveClock" class="text-cyan-300">--:--:--</span>
+                </div>
             </div>
-            <div class="font-mono-code text-[11px] text-slate-400 truncate mb-2" title="https://function-646a4-default-rtdb.asia-southeast1.firebasedatabase.app/led.json">
-                URL: <span class="text-slate-300">.../led.json</span>
+        </div>
+    </header>
+
+    <!-- MAIN COMMAND WORKSPACE -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
+
+        <!-- TOP SECTION: CURRENT STATUS DISPLAY (RADAR + TELEMETRY) -->
+        <section id="statusCard" class="cyber-glass corner-bracket rounded-2xl p-6 sm:p-8 transition-all duration-500 relative overflow-hidden">
+            <!-- Dynamic Ambient Glow Backdrop -->
+            <div id="statusAmbientGlow" class="absolute -right-20 -top-20 w-80 h-80 rounded-full bg-cyan-500/10 blur-3xl pointer-events-none transition-colors duration-500"></div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center relative z-10">
+                
+                <!-- Left/Center: Visual Radar & Core Value Orb -->
+                <div class="lg:col-span-5 flex flex-col items-center justify-center py-2">
+                    <div class="relative w-48 h-48 sm:w-56 sm:h-56 flex items-center justify-center">
+                        <!-- Outer Rotating Tech Ring -->
+                        <div id="outerRing" class="absolute inset-0 rounded-full border-2 border-dashed border-cyan-400/40 animate-spin-slow transition-colors duration-500"></div>
+                        <!-- Inner Reverse Ring -->
+                        <div id="innerRing" class="absolute inset-4 rounded-full border border-cyan-400/30 animate-spin-reverse transition-colors duration-500"></div>
+                        <!-- Radar Pulse Ripple -->
+                        <div id="radarRipple" class="absolute inset-6 rounded-full border-2 border-cyan-400/60 radar-ripple transition-colors duration-500"></div>
+                        
+                        <!-- Center Core Display -->
+                        <div id="coreOrb" class="relative w-32 h-32 sm:w-36 sm:h-36 rounded-full bg-slate-950/90 border-2 border-cyan-400 shadow-[0_0_30px_rgba(0,243,255,0.35)] flex flex-col items-center justify-center transition-all duration-500">
+                            <span class="text-[10px] font-mono tracking-widest text-slate-400 uppercase mb-0.5">GIÁ TRỊ DB</span>
+                            <span id="dbValueDisplay" class="font-display font-black text-5xl sm:text-6xl text-cyan-400 drop-shadow-[0_0_12px_rgba(0,243,255,0.8)] transition-colors duration-300">
+                                -
+                            </span>
+                            <span id="dbCodeTag" class="text-[10px] font-mono font-bold tracking-wider text-cyan-300/80 mt-1">
+                                SYNCING...
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right: Status Details & Telemetry -->
+                <div class="lg:col-span-7 flex flex-col justify-between space-y-5 text-center lg:text-left">
+                    <div>
+                        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-slate-900/90 border border-slate-700/80 mb-3">
+                            <span id="statusIndicatorDot" class="w-2 h-2 rounded-full bg-cyan-400 animate-ping"></span>
+                            <span class="font-mono text-xs uppercase tracking-widest text-slate-300">TRẠNG THÁI HỆ THỐNG HIỆN TẠI</span>
+                        </div>
+
+                        <h2 id="statusTitle" class="font-display font-black text-2xl sm:text-4xl lg:text-[40px] tracking-wide text-white uppercase leading-tight transition-colors duration-300">
+                            ĐANG KẾT NỐI DỮ LIỆU...
+                        </h2>
+                        
+                        <p id="statusDescription" class="text-slate-300 text-sm sm:text-base mt-2 max-w-2xl mx-auto lg:mx-0">
+                            Hệ thống đang đồng bộ hóa trạng thái cảnh báo trực tiếp từ máy chủ Firebase Realtime Database.
+                        </p>
+                    </div>
+
+                    <!-- Telemetry Mini Cards -->
+                    <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 pt-2">
+                        <div class="bg-slate-950/65 border border-slate-800/90 rounded-xl p-3">
+                            <div class="text-[11px] font-mono text-slate-400 uppercase">MÃ TÍN HIỆU</div>
+                            <div id="telemetrySignal" class="font-mono font-bold text-sm sm:text-base text-cyan-300 mt-0.5">LEVEL_NULL</div>
+                        </div>
+                        <div class="bg-slate-950/65 border border-slate-800/90 rounded-xl p-3">
+                            <div class="text-[11px] font-mono text-slate-400 uppercase">CẬP NHẬT LẦN CUỐI</div>
+                            <div id="telemetryTime" class="font-mono font-bold text-sm sm:text-base text-slate-200 mt-0.5">--:--:--</div>
+                        </div>
+                        <div class="col-span-2 sm:col-span-1 bg-slate-950/65 border border-slate-800/90 rounded-xl p-3">
+                            <div class="text-[11px] font-mono text-slate-400 uppercase">ĐỘ TRỄ PHẢN HỒI</div>
+                            <div id="telemetryLatency" class="font-mono font-bold text-sm sm:text-base text-emerald-400 mt-0.5">-- ms</div>
+                        </div>
+                    </div>
+                </div>
             </div>
-            <pre id="api-log" class="font-mono-code text-xs text-emerald-400 bg-black/50 p-3 rounded-xl overflow-x-auto border border-slate-800/70 leading-relaxed">Đang khởi tạo kết nối...</pre>
+        </section>
+
+        <!-- MIDDLE SECTION: 4 COMMAND BUTTONS GRID -->
+        <section aria-label="Bảng điều khiển mức cảnh báo">
+            <div class="flex items-center justify-between mb-3.5 px-1">
+                <h3 class="font-display font-bold text-sm sm:text-base tracking-wider text-cyan-300 uppercase flex items-center gap-2">
+                    <i class="fa-solid fa-sliders text-cyan-400"></i>
+                    BẢNG LỆNH KÍCH HOẠT CẢNH BÁO (PUT PAYLOAD)
+                </h3>
+                <span class="text-xs font-mono text-slate-400 hidden sm:inline">Chọn một mức để gửi lệnh ngay lập tức</span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 sm:gap-5">
+                
+                <!-- BUTTON 1: CẢNH BÁO CAO (Value: 4) -->
+                <button id="btn-level-4" onclick="sendAlertCommand(4)" 
+                    class="cmd-btn group relative rounded-2xl p-5 sm:p-6 text-left bg-gradient-to-br from-rose-950/80 via-slate-900/90 to-slate-950 border-2 border-rose-500/40 hover:border-rose-400 hover:shadow-[0_0_30px_rgba(255,42,95,0.4)] focus:outline-none overflow-hidden">
+                    <!-- Subtle animated hazard stripes on hover -->
+                    <div class="absolute inset-0 bg-rose-500/5 opacity-0 group-hover:opacity-100 transition-opacity"></div>
+                    
+                    <div class="relative z-10 flex flex-col h-full justify-between space-y-4">
+                        <div class="flex items-start justify-between">
+                            <div class="w-12 h-12 rounded-xl bg-rose-500/20 border border-rose-500/50 flex items-center justify-center text-rose-400 group-hover:scale-110 group-hover:bg-rose-500 group-hover:text-white transition-all shadow-[0_0_15px_rgba(255,42,95,0.3)]">
+                                <i class="fa-solid fa-radiation text-xl"></i>
+                            </div>
+                            <span class="font-mono text-xs font-bold px-2.5 py-1 rounded-lg bg-rose-500/20 text-rose-300 border border-rose-500/40">
+                                VAL: 4
+                            </span>
+                        </div>
+
+                        <div>
+                            <div class="text-[11px] font-mono tracking-widest text-rose-400 uppercase mb-1">CRITICAL ALERT</div>
+                            <h4 class="font-display font-bold text-lg sm:text-xl text-white group-hover:text-rose-200 tracking-wide">
+                                CẢNH BÁO CAO
+                            </h4>
+                            <p class="text-xs text-slate-400 mt-1.5 leading-relaxed">
+                                Báo động khẩn cấp mức tối đa. Kích hoạt còi & đèn chớp đỏ liên tục.
+                            </p>
+                        </div>
+
+                        <div class="pt-2 border-t border-rose-500/20 flex items-center justify-between text-xs font-mono text-rose-300">
+                            <span>PUT /led.json</span>
+                            <span class="group-hover:translate-x-1 transition-transform">GỬI LỆNH <i class="fa-solid fa-bolt ml-1"></i></span>
+                        </div>
+                    </div>
+                </button>
+
+                <!-- BUTTON 2: CẢNH BÁO VỪA (Value: 3) -->
+                <button id="btn-level-3" onclick="sendAlertCommand(3)" 
+                    class="cmd-btn group relative rounded-2xl p-5 sm:p-6 text-left bg-gradient-to-br from-amber-950/75 via-slate-900/90 to-slate-950 border-2 border-amber-500/40 hover:border-amber-400 hover:shadow-[0_0_28px_rgba(245,158,11,0.35)] focus:outline-none overflow-hidden">
+                    <div class="absolute inset-0 bg-amber-500/5 opacity-0 group-hover:opacity-100 transition-opacity"></div>
+                    
+                    <div class="relative z-10 flex flex-col h-full justify-between space-y-4">
+                        <div class="flex items-start justify-between">
+                            <div class="w-12 h-12 rounded-xl bg-amber-500/20 border border-amber-500/50 flex items-center justify-center text-amber-400 group-hover:scale-110 group-hover:bg-amber-500 group-hover:text-slate-950 transition-all shadow-[0_0_15px_rgba(245,158,11,0.25)]">
+                                <i class="fa-solid fa-triangle-exclamation text-xl"></i>
+                            </div>
+                            <span class="font-mono text-xs font-bold px-2.5 py-1 rounded-lg bg-amber-500/20 text-amber-300 border border-amber-500/40">
+                                VAL: 3
+                            </span>
+                        </div>
+
+                        <div>
+                            <div class="text-[11px] font-mono tracking-widest text-amber-400 uppercase mb-1">WARNING ALERT</div>
+                            <h4 class="font-display font-bold text-lg sm:text-xl text-white group-hover:text-amber-200 tracking-wide">
+                                CẢNH BÁO VỪA
+                            </h4>
+                            <p class="text-xs text-slate-400 mt-1.5 leading-relaxed">
+                                Cảnh báo nguy cơ trung bình. Yêu cầu kiểm tra và giám sát khu vực.
+                            </p>
+                        </div>
+
+                        <div class="pt-2 border-t border-amber-500/20 flex items-center justify-between text-xs font-mono text-amber-300">
+                            <span>PUT /led.json</span>
+                            <span class="group-hover:translate-x-1 transition-transform">GỬI LỆNH <i class="fa-solid fa-arrow-right ml-1"></i></span>
+                        </div>
+                    </div>
+                </button>
+
+                <!-- BUTTON 3: CẢNH BÁO THƯỜNG (Value: 2) -->
+                <button id="btn-level-2" onclick="sendAlertCommand(2)" 
+                    class="cmd-btn group relative rounded-2xl p-5 sm:p-6 text-left bg-gradient-to-br from-sky-950/80 via-slate-900/90 to-slate-950 border-2 border-sky-400/40 hover:border-sky-300 hover:shadow-[0_0_28px_rgba(56,189,248,0.35)] focus:outline-none overflow-hidden">
+                    <div class="absolute inset-0 bg-sky-400/5 opacity-0 group-hover:opacity-100 transition-opacity"></div>
+                    
+                    <div class="relative z-10 flex flex-col h-full justify-between space-y-4">
+                        <div class="flex items-start justify-between">
+                            <div class="w-12 h-12 rounded-xl bg-sky-500/20 border border-sky-400/50 flex items-center justify-center text-sky-400 group-hover:scale-110 group-hover:bg-sky-400 group-hover:text-slate-950 transition-all shadow-[0_0_15px_rgba(56,189,248,0.25)]">
+                                <i class="fa-solid fa-bell text-xl"></i>
+                            </div>
+                            <span class="font-mono text-xs font-bold px-2.5 py-1 rounded-lg bg-sky-500/20 text-sky-300 border border-sky-400/40">
+                                VAL: 2
+                            </span>
+                        </div>
+
+                        <div>
+                            <div class="text-[11px] font-mono tracking-widest text-sky-400 uppercase mb-1">NORMAL ADVISORY</div>
+                            <h4 class="font-display font-bold text-lg sm:text-xl text-white group-hover:text-sky-200 tracking-wide">
+                                CẢNH BÁO THƯỜNG
+                            </h4>
+                            <p class="text-xs text-slate-400 mt-1.5 leading-relaxed">
+                                Thông báo lưu ý mức tiêu chuẩn. Hệ thống ghi nhận tín hiệu nhắc nhở.
+                            </p>
+                        </div>
+
+                        <div class="pt-2 border-t border-sky-500/20 flex items-center justify-between text-xs font-mono text-sky-300">
+                            <span>PUT /led.json</span>
+                            <span class="group-hover:translate-x-1 transition-transform">GỬI LỆNH <i class="fa-solid fa-arrow-right ml-1"></i></span>
+                        </div>
+                    </div>
+                </button>
+
+                <!-- BUTTON 4: TẮT CẢNH BÁO (Value: 1) -->
+                <button id="btn-level-1" onclick="sendAlertCommand(1)" 
+                    class="cmd-btn group relative rounded-2xl p-5 sm:p-6 text-left bg-gradient-to-br from-emerald-950/75 via-slate-900/90 to-slate-950 border-2 border-emerald-500/40 hover:border-emerald-400 hover:shadow-[0_0_28px_rgba(16,185,129,0.35)] focus:outline-none overflow-hidden">
+                    <div class="absolute inset-0 bg-emerald-500/5 opacity-0 group-hover:opacity-100 transition-opacity"></div>
+                    
+                    <div class="relative z-10 flex flex-col h-full justify-between space-y-4">
+                        <div class="flex items-start justify-between">
+                            <div class="w-12 h-12 rounded-xl bg-emerald-500/20 border border-emerald-500/50 flex items-center justify-center text-emerald-400 group-hover:scale-110 group-hover:bg-emerald-500 group-hover:text-slate-950 transition-all shadow-[0_0_15px_rgba(16,185,129,0.25)]">
+                                <i class="fa-solid fa-shield-halved text-xl"></i>
+                            </div>
+                            <span class="font-mono text-xs font-bold px-2.5 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">
+                                VAL: 1
+                            </span>
+                        </div>
+
+                        <div>
+                            <div class="text-[11px] font-mono tracking-widest text-emerald-400 uppercase mb-1">SYSTEM DISARM</div>
+                            <h4 class="font-display font-bold text-lg sm:text-xl text-white group-hover:text-emerald-200 tracking-wide">
+                                TẮT CẢNH BÁO
+                            </h4>
+                            <p class="text-xs text-slate-400 mt-1.5 leading-relaxed">
+                                Vô hiệu hóa cảnh báo, đưa toàn bộ thiết bị về trạng thái an toàn.
+                            </p>
+                        </div>
+
+                        <div class="pt-2 border-t border-emerald-500/20 flex items-center justify-between text-xs font-mono text-emerald-300">
+                            <span>PUT /led.json</span>
+                            <span class="group-hover:translate-x-1 transition-transform">GỬI LỆNH <i class="fa-solid fa-power-off ml-1"></i></span>
+                        </div>
+                    </div>
+                </button>
+
+            </div>
+        </section>
+
+        <!-- BOTTOM SECTION: REALTIME TERMINAL LOGS -->
+        <section class="cyber-glass rounded-2xl overflow-hidden border border-slate-800/90">
+            <!-- Terminal Header -->
+            <div class="bg-slate-950/90 px-4 sm:px-6 py-3 border-b border-slate-800 flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <div class="flex items-center gap-1.5">
+                        <span class="w-3 h-3 rounded-full bg-rose-500/80"></span>
+                        <span class="w-3 h-3 rounded-full bg-amber-500/80"></span>
+                        <span class="w-3 h-3 rounded-full bg-emerald-500/80"></span>
+                    </div>
+                    <span class="font-mono text-xs font-semibold text-slate-300 ml-2 tracking-wider">
+                        <i class="fa-solid fa-terminal text-cyan-400 mr-1.5"></i>NHẬT KÝ HOẠT ĐỘNG HỆ THỐNG (SYSTEM CONSOLE)
+                    </span>
+                </div>
+                <button onclick="clearLogs()" class="text-xs font-mono text-slate-400 hover:text-rose-400 transition-colors flex items-center gap-1.5 px-2.5 py-1 rounded bg-slate-900 border border-slate-800">
+                    <i class="fa-solid fa-trash-can"></i>
+                    <span>XÓA LOG</span>
+                </button>
+            </div>
+
+            <!-- Terminal Body -->
+            <div id="terminalOutput" class="p-4 sm:p-5 h-56 overflow-y-auto terminal-scroll font-mono text-xs sm:text-[13px] space-y-2 bg-[#04070d]/90">
+                <!-- Logs will be dynamically injected here -->
+            </div>
         </section>
 
     </main>
 
+    <!-- TOAST NOTIFICATION CONTAINER (Replaces alert) -->
+    <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2.5 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+    <!-- FOOTER -->
+    <footer class="w-full border-t border-slate-800/70 bg-slate-950/60 py-4 px-4 text-center">
+        <p class="font-mono text-[11px] text-slate-500">
+            AEGIS IOT ALERT CONTROL INTERFACE &bull; FIREBASE REALTIME REST API &bull; SECURE JSON TRANSMISSION
+        </p>
+    </footer>
+
+    <!-- JAVASCRIPT LOGIC -->
     <script>
-        // Đường dẫn chính xác tới node led.json trên Firebase Realtime Database
-        const FIREBASE_SPEAKER_URL = 'https://function-646a4-default-rtdb.asia-southeast1.firebasedatabase.app/led.json';
+        // ==========================================
+        // CONFIGURATION & STATE
+        // ==========================================
+        const DATABASE_URL = 'https://function-646a4-default-rtdb.asia-southeast1.firebasedatabase.app/led.json';
+        let currentLevel = null;
+        let isProcessing = false;
+        let soundEnabled = true;
 
-        // Tham chiếu các phần tử giao diện
-        const btnOn = document.getElementById('btn-turn-on');
-        const btnOff = document.getElementById('btn-turn-off');
-        const btnSync = document.getElementById('btn-sync');
-        const syncIcon = document.getElementById('sync-icon');
+        // Metadata definitions for each alert state (4, 3, 2, 1)
+        const ALERT_CONFIG = {
+            4: {
+                value: 4,
+                title: 'CẢNH BÁO CAO (KHẨN CẤP)',
+                codeTag: 'CRITICAL // LVL 04',
+                signalCode: 'ALERT_CRITICAL_4',
+                description: 'Báo động đỏ đang được kích hoạt! Mức độ nguy hiểm cao nhất được ghi nhận trên cơ sở dữ liệu.',
+                themeColor: 'rose',
+                textClass: 'text-rose-400',
+                titleClass: 'text-rose-400 drop-shadow-[0_0_15px_rgba(255,42,95,0.6)]',
+                borderClass: 'border-rose-500',
+                orbShadow: 'shadow-[0_0_40px_rgba(255,42,95,0.65)]',
+                ambientBg: 'bg-rose-600/20',
+                dotBg: 'bg-rose-500',
+                ringBorder: 'border-rose-500/60',
+                isCritical: true
+            },
+            3: {
+                value: 3,
+                title: 'CẢNH BÁO VỪA (CHÚ Ý)',
+                codeTag: 'WARNING // LVL 03',
+                signalCode: 'ALERT_WARNING_3',
+                description: 'Hệ thống đang ở mức cảnh báo trung bình. Đang duy trì tín hiệu giám sát tăng cường.',
+                themeColor: 'amber',
+                textClass: 'text-amber-400',
+                titleClass: 'text-amber-400 drop-shadow-[0_0_15px_rgba(245,158,11,0.5)]',
+                borderClass: 'border-amber-400',
+                orbShadow: 'shadow-[0_0_35px_rgba(245,158,11,0.5)]',
+                ambientBg: 'bg-amber-500/20',
+                dotBg: 'bg-amber-400',
+                ringBorder: 'border-amber-400/50',
+                isCritical: false
+            },
+            2: {
+                value: 2,
+                title: 'CẢNH BÁO THƯỜNG (LƯU Ý)',
+                codeTag: 'ADVISORY // LVL 02',
+                signalCode: 'ALERT_NORMAL_2',
+                description: 'Cảnh báo thông thường đang bật. Tín hiệu nhắc nhở hoạt động ổn định trên thiết bị đầu cuối.',
+                themeColor: 'sky',
+                textClass: 'text-sky-400',
+                titleClass: 'text-sky-400 drop-shadow-[0_0_15px_rgba(56,189,248,0.5)]',
+                borderClass: 'border-sky-400',
+                orbShadow: 'shadow-[0_0_35px_rgba(56,189,248,0.5)]',
+                ambientBg: 'bg-sky-500/20',
+                dotBg: 'bg-sky-400',
+                ringBorder: 'border-sky-400/50',
+                isCritical: false
+            },
+            1: {
+                value: 1,
+                title: 'ĐÃ TẮT CẢNH BÁO (AN TOÀN)',
+                codeTag: 'DISARMED // LVL 01',
+                signalCode: 'SYSTEM_SAFE_1',
+                description: 'Toàn bộ cảnh báo đã được vô hiệu hóa. Hệ thống đang ở trạng thái nghỉ an toàn.',
+                themeColor: 'emerald',
+                textClass: 'text-emerald-400',
+                titleClass: 'text-emerald-400 drop-shadow-[0_0_15px_rgba(16,185,129,0.5)]',
+                borderClass: 'border-emerald-400',
+                orbShadow: 'shadow-[0_0_35px_rgba(16,185,129,0.45)]',
+                ambientBg: 'bg-emerald-500/15',
+                dotBg: 'bg-emerald-400',
+                ringBorder: 'border-emerald-400/50',
+                isCritical: false
+            }
+        };
 
-        const speakerWrapper = document.getElementById('speaker-wrapper');
-        const soundWaves = document.getElementById('sound-waves');
-        const speakerLedBar = document.getElementById('speaker-led-bar');
-        const tweeterCore = document.getElementById('tweeter-core');
-        const wooferGroup = document.getElementById('woofer-group');
-        const wooferCone = document.getElementById('woofer-cone');
-        const wooferCap = document.getElementById('woofer-cap');
-        const ambientBg = document.getElementById('ambient-bg');
+        // ==========================================
+        // AUDIO SYNTHESIZER (Tone.js)
+        // ==========================================
+        function playFeedbackSound(level) {
+            if (!soundEnabled || typeof Tone === 'undefined') return;
+            try {
+                if (Tone.context.state !== 'running') {
+                    Tone.start();
+                }
+                const synth = new Tone.Synth({
+                    oscillator: { type: level === 4 ? 'sawtooth' : 'triangle' },
+                    envelope: { attack: 0.01, decay: 0.15, sustain: 0.05, release: 0.2 }
+                }).toDestination();
+                synth.volume.value = -12;
 
-        const statusPill = document.getElementById('status-pill');
-        const statusDot = document.getElementById('status-dot');
-        const statusLabel = document.getElementById('status-label');
-        const lastUpdatedEl = document.getElementById('last-updated');
+                const now = Tone.now();
+                if (level === 4) {
+                    synth.triggerAttackRelease('A5', '16n', now);
+                    synth.triggerAttackRelease('E6', '16n', now + 0.09);
+                } else if (level === 3) {
+                    synth.triggerAttackRelease('F5', '16n', now);
+                    synth.triggerAttackRelease('A5', '16n', now + 0.09);
+                } else if (level === 2) {
+                    synth.triggerAttackRelease('D5', '16n', now);
+                } else if (level === 1) {
+                    synth.triggerAttackRelease('C5', '16n', now);
+                    synth.triggerAttackRelease('G4', '16n', now + 0.08);
+                } else {
+                    // Sync sound
+                    synth.triggerAttackRelease('G5', '32n', now);
+                }
+            } catch (e) {
+                // Ignore audio context autoplay restrictions silently
+            }
+        }
 
-        const connDot = document.getElementById('connection-dot');
-        const connText = document.getElementById('connection-text');
-        const httpStatusBadge = document.getElementById('http-status-badge');
-        const apiLog = document.getElementById('api-log');
-        const errorBox = document.getElementById('error-box');
-        const errorMessage = document.getElementById('error-message');
-
-        /**
-         * Cập nhật trạng thái loading khi đang gọi fetch()
-         */
-        function setLoading(isLoading) {
-            btnOn.disabled = isLoading;
-            btnOff.disabled = isLoading;
-            btnSync.disabled = isLoading;
-            if (isLoading) {
-                syncIcon.classList.add('animate-spin');
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            const icon = document.getElementById('soundIcon');
+            const btn = document.getElementById('soundToggleBtn');
+            if (soundEnabled) {
+                icon.className = 'fa-solid fa-volume-high text-sm';
+                btn.classList.add('text-cyan-400');
+                btn.classList.remove('text-slate-500');
+                showToast('Đã bật âm thanh phản hồi hệ thống', 'info');
             } else {
-                syncIcon.classList.remove('animate-spin');
+                icon.className = 'fa-solid fa-volume-xmark text-sm';
+                btn.classList.remove('text-cyan-400');
+                btn.classList.add('text-slate-500');
+                showToast('Đã tắt âm thanh phản hồi', 'info');
             }
         }
 
-        /**
-         * Hiển thị hoặc ẩn thông báo lỗi
-         */
-        function showError(msg) {
-            if (!msg) {
-                errorBox.classList.add('hidden');
-                return;
-            }
-            errorMessage.textContent = msg;
-            errorBox.classList.remove('hidden');
-            connDot.className = 'w-2 h-2 rounded-full bg-rose-500';
-            connText.textContent = 'Mất kết nối';
-        }
+        // ==========================================
+        // CORE API FUNCTIONS: PUT & GET
+        // ==========================================
 
         /**
-         * Cập nhật giao diện Loa Thông Minh theo giá trị boolean (true / false)
+         * Gửi giá trị số nguyên (4, 3, 2, hoặc 1) lên Firebase RTDB bằng fetch() và phương thức PUT
+         * @param {number} value - Giá trị cần gửi (4, 3, 2, 1)
          */
-        function updateSpeakerUI(isOn) {
-            const active = Boolean(isOn);
+        async function sendAlertCommand(value) {
+            if (isProcessing) return;
+            isProcessing = true;
+            setButtonsDisabled(true);
 
-            if (active) {
-                // Trạng thái BẬT LOA (true)
-                speakerWrapper.classList.remove('speaker-glow-off');
-                speakerWrapper.classList.add('speaker-glow-on');
-                soundWaves.classList.remove('opacity-0');
-                soundWaves.classList.add('opacity-100', 'waves-active');
-
-                speakerLedBar.setAttribute('fill', '#22d3ee');
-                tweeterCore.setAttribute('fill', '#22d3ee');
-                wooferGroup.classList.add('bass-active');
-                wooferCone.setAttribute('fill', 'url(#wooferOn)');
-                wooferCap.setAttribute('fill', '#0e7490');
-
-                ambientBg.className = 'ambient-aura absolute -top-24 left-1/2 -translate-x-1/2 w-96 h-96 rounded-full bg-cyan-500/20 blur-3xl pointer-events-none';
-
-                statusPill.className = 'inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-bold tracking-widest uppercase bg-cyan-500/20 text-cyan-300 border border-cyan-400/50 shadow-[0_0_20px_rgba(34,211,238,0.28)] transition-all duration-300';
-                statusDot.className = 'w-2.5 h-2.5 rounded-full bg-cyan-400 animate-ping';
-                statusLabel.textContent = 'LOA ĐANG BẬT - PHÁT ÂM THANH (TRUE)';
-            } else {
-                // Trạng thái TẮT LOA (false)
-                speakerWrapper.classList.remove('speaker-glow-on');
-                speakerWrapper.classList.add('speaker-glow-off');
-                soundWaves.classList.remove('opacity-100', 'waves-active');
-                soundWaves.classList.add('opacity-0');
-
-                speakerLedBar.setAttribute('fill', '#475569');
-                tweeterCore.setAttribute('fill', '#64748b');
-                wooferGroup.classList.remove('bass-active');
-                wooferCone.setAttribute('fill', 'url(#wooferOff)');
-                wooferCap.setAttribute('fill', '#1e293b');
-
-                ambientBg.className = 'ambient-aura absolute -top-24 left-1/2 -translate-x-1/2 w-80 h-80 rounded-full bg-slate-700/10 blur-3xl pointer-events-none';
-
-                statusPill.className = 'inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-bold tracking-widest uppercase bg-slate-800/90 text-slate-400 border border-slate-700 transition-all duration-300';
-                statusDot.className = 'w-2 h-2 rounded-full bg-slate-500';
-                statusLabel.textContent = 'LOA ĐÃ TẮT (FALSE)';
-            }
-
-            connDot.className = 'w-2 h-2 rounded-full bg-emerald-400';
-            connText.textContent = 'Đã kết nối Firebase';
-
-            const now = new Date().toLocaleTimeString('vi-VN');
-            lastUpdatedEl.textContent = `Cập nhật lúc: ${now}`;
-        }
-
-        /**
-         * Hàm gửi giá trị true/false về Firebase bằng fetch() và phương thức PUT
-         * @param {boolean} state - true để bật loa, false để tắt loa
-         */
-        async function sendSpeakerCommand(state) {
-            setLoading(true);
-            showError(null);
-            httpStatusBadge.textContent = 'PUTTING...';
-            httpStatusBadge.className = 'font-mono-code text-[11px] px-2 py-0.5 rounded bg-cyan-500/20 text-cyan-300';
+            const startTime = performance.now();
+            const config = ALERT_CONFIG[value];
+            addLog(`Đang gửi yêu cầu PUT tới endpoint với payload = ${value} (${config.title})...`, 'pending');
 
             try {
-                const response = await fetch(FIREBASE_SPEAKER_URL, {
+                const response = await fetch(DATABASE_URL, {
                     method: 'PUT',
                     headers: {
                         'Content-Type': 'application/json'
                     },
-                    body: JSON.stringify(state)
+                    body: JSON.stringify(value)
                 });
 
+                const latency = Math.round(performance.now() - startTime);
+
                 if (!response.ok) {
-                    throw new Error(`HTTP ${response.status}: Không thể ghi dữ liệu lên Firebase (Kiểm tra Database Rules).`);
+                    throw new Error(`HTTP Error ${response.status}: ${response.statusText}`);
                 }
 
-                const resultData = await response.json();
+                const responseData = await response.json();
+                
+                // Cập nhật trạng thái UI & kết nối
+                updateConnectionState(true);
+                updateStatusDisplay(responseData, latency);
+                playFeedbackSound(value);
 
-                // Cập nhật giao diện & log phản hồi
-                updateSpeakerUI(resultData);
-                httpStatusBadge.textContent = `HTTP ${response.status} OK`;
-                httpStatusBadge.className = 'font-mono-code text-[11px] px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300';
-                apiLog.textContent = `> Method: PUT\n> Payload gửi đi: ${JSON.stringify(state)} (${state ? 'BẬT LOA' : 'TẮT LOA'})\n> Phản hồi Firebase: ${JSON.stringify(resultData)}`;
+                addLog(`[HTTP ${response.status} OK] Đã cập nhật thành công giá trị = ${responseData} (${latency}ms)`, 'success');
+                showToast(`Đã kích hoạt: ${config.title} (Giá trị: ${responseData})`, config.themeColor);
+
             } catch (error) {
                 console.error('Lỗi khi gửi PUT request:', error);
-                showError(error.message || 'Không thể kết nối tới Firebase Realtime Database.');
-                httpStatusBadge.textContent = 'ERROR';
-                httpStatusBadge.className = 'font-mono-code text-[11px] px-2 py-0.5 rounded bg-rose-500/20 text-rose-300';
-                apiLog.textContent = `> Method: PUT (${JSON.stringify(state)})\n> Lỗi: ${error.message}`;
+                updateConnectionState(false);
+                addLog(`[LỖI KẾT NỐI] Gửi giá trị ${value} thất bại: ${error.message}`, 'error');
+                showToast(`Lỗi truyền dữ liệu: ${error.message}`, 'rose');
             } finally {
-                setLoading(false);
+                isProcessing = false;
+                setButtonsDisabled(false);
             }
         }
 
         /**
-         * Đọc trạng thái ban đầu từ Firebase bằng fetch() (GET) khi tải trang
+         * Lấy trạng thái hiện tại từ Firebase RTDB bằng phương thức GET
+         * @param {boolean} isManual - Người dùng bấm nút làm mới thủ công hay tự động lúc tải trang
          */
-        async function fetchInitialState() {
-            setLoading(true);
-            showError(null);
-            httpStatusBadge.textContent = 'GETTING...';
+        async function fetchCurrentStatus(isManual = false) {
+            const syncIcon = document.getElementById('syncIcon');
+            syncIcon.classList.add('fa-spin');
+            const startTime = performance.now();
+
+            if (isManual) {
+                addLog('Đang đồng bộ trạng thái thực tế từ cơ sở dữ liệu (GET)...', 'pending');
+            }
 
             try {
-                const response = await fetch(FIREBASE_SPEAKER_URL, {
-                    method: 'GET'
+                const response = await fetch(DATABASE_URL, {
+                    method: 'GET',
+                    headers: {
+                        'Accept': 'application/json'
+                    }
                 });
 
+                const latency = Math.round(performance.now() - startTime);
+
                 if (!response.ok) {
-                    throw new Error(`HTTP ${response.status}: Không thể đọc dữ liệu từ Firebase.`);
+                    throw new Error(`HTTP ${response.status}`);
                 }
 
-                const currentData = await response.json();
-                const speakerState = Boolean(currentData);
+                const data = await response.json();
+                updateConnectionState(true);
+                updateStatusDisplay(data, latency);
 
-                updateSpeakerUI(speakerState);
-                httpStatusBadge.textContent = `HTTP ${response.status} OK`;
-                httpStatusBadge.className = 'font-mono-code text-[11px] px-2 py-0.5 rounded bg-cyan-500/20 text-cyan-300';
-                apiLog.textContent = `> Method: GET (Đồng bộ khởi tạo)\n> Giá trị hiện tại trên DB: ${JSON.stringify(currentData)}`;
+                if (isManual) {
+                    playFeedbackSound(0);
+                    showToast(`Đồng bộ thành công! Giá trị hiện tại: ${data}`, 'cyan');
+                }
+                addLog(`[GET ${response.status}] Đồng bộ thành công. Giá trị trên Database: ${JSON.stringify(data)} (${latency}ms)`, 'info');
+
             } catch (error) {
-                console.error('Lỗi khi đọc GET request:', error);
-                showError(error.message || 'Lỗi mạng khi đọc trạng thái ban đầu.');
-                httpStatusBadge.textContent = 'ERROR';
-                httpStatusBadge.className = 'font-mono-code text-[11px] px-2 py-0.5 rounded bg-rose-500/20 text-rose-300';
-                apiLog.textContent = `> Method: GET\n> Lỗi: ${error.message}`;
+                console.error('Lỗi khi GET dữ liệu:', error);
+                updateConnectionState(false);
+                addLog(`[LỖI ĐỒNG BỘ] Không thể đọc dữ liệu từ server: ${error.message}`, 'error');
+                if (isManual) {
+                    showToast('Không thể kết nối tới cơ sở dữ liệu!', 'rose');
+                }
             } finally {
-                setLoading(false);
+                setTimeout(() => {
+                    syncIcon.classList.remove('fa-spin');
+                }, 400);
             }
         }
 
-        // Tự động đồng bộ trạng thái ngay khi mở trang web
-        window.addEventListener('DOMContentLoaded', fetchInitialState);
+        // ==========================================
+        // UI UPDATERS & VISUAL EFFECTS
+        // ==========================================
+
+        function updateStatusDisplay(rawValue, latencyMs) {
+            const val = Number(rawValue);
+            currentLevel = val;
+
+            const statusCard = document.getElementById('statusCard');
+            const ambientGlow = document.getElementById('statusAmbientGlow');
+            const outerRing = document.getElementById('outerRing');
+            const innerRing = document.getElementById('innerRing');
+            const radarRipple = document.getElementById('radarRipple');
+            const coreOrb = document.getElementById('coreOrb');
+            const dbValueDisplay = document.getElementById('dbValueDisplay');
+            const dbCodeTag = document.getElementById('dbCodeTag');
+            const statusIndicatorDot = document.getElementById('statusIndicatorDot');
+            const statusTitle = document.getElementById('statusTitle');
+            const statusDescription = document.getElementById('statusDescription');
+            const telemetrySignal = document.getElementById('telemetrySignal');
+            const telemetryTime = document.getElementById('telemetryTime');
+            const telemetryLatency = document.getElementById('telemetryLatency');
+
+            // Update telemetry timestamp & latency
+            telemetryTime.textContent = getFormattedTime();
+            if (latencyMs !== undefined) {
+                telemetryLatency.textContent = `${latencyMs} ms`;
+            }
+
+            // Reset critical animation class
+            statusCard.classList.remove('critical-active-glow');
+
+            const config = ALERT_CONFIG[val];
+
+            if (config) {
+                dbValueDisplay.textContent = config.value;
+                dbValueDisplay.className = `font-display font-black text-5xl sm:text-6xl transition-colors duration-300 ${config.textClass}`;
+                
+                dbCodeTag.textContent = config.codeTag;
+                dbCodeTag.className = `text-[10px] font-mono font-bold tracking-wider mt-1 ${config.textClass}`;
+
+                statusTitle.textContent = config.title;
+                statusTitle.className = `font-display font-black text-2xl sm:text-4xl lg:text-[40px] tracking-wide uppercase leading-tight transition-colors duration-300 ${config.titleClass}`;
+                
+                statusDescription.textContent = config.description;
+                telemetrySignal.textContent = config.signalCode;
+                telemetrySignal.className = `font-mono font-bold text-sm sm:text-base mt-0.5 ${config.textClass}`;
+
+                // Update Orb & Radar Colors
+                coreOrb.className = `relative w-32 h-32 sm:w-36 sm:h-36 rounded-full bg-slate-950/95 border-2 flex flex-col items-center justify-center transition-all duration-500 ${config.borderClass} ${config.orbShadow}`;
+                outerRing.className = `absolute inset-0 rounded-full border-2 border-dashed animate-spin-slow transition-colors duration-500 ${config.ringBorder}`;
+                innerRing.className = `absolute inset-4 rounded-full border animate-spin-reverse transition-colors duration-500 ${config.ringBorder}`;
+                radarRipple.className = `absolute inset-6 rounded-full border-2 radar-ripple transition-colors duration-500 ${config.ringBorder}`;
+                ambientGlow.className = `absolute -right-20 -top-20 w-80 h-80 rounded-full blur-3xl pointer-events-none transition-colors duration-500 ${config.ambientBg}`;
+                statusIndicatorDot.className = `w-2.5 h-2.5 rounded-full animate-ping ${config.dotBg}`;
+
+                if (config.isCritical) {
+                    statusCard.classList.add('critical-active-glow');
+                }
+            } else {
+                // Fallback if database holds an unexpected value (e.g. null, 0, string)
+                dbValueDisplay.textContent = rawValue === null ? 'NULL' : String(rawValue);
+                dbValueDisplay.className = 'font-display font-black text-4xl sm:text-5xl text-cyan-400';
+                dbCodeTag.textContent = 'UNKNOWN STATE';
+                statusTitle.textContent = `TRẠNG THÁI CHƯA XÁC ĐỊNH (${rawValue})`;
+                statusTitle.className = 'font-display font-black text-2xl sm:text-3xl text-cyan-300 uppercase';
+                statusDescription.textContent = 'Giá trị hiện tại trên database nằm ngoài dải lệnh chuẩn (1 - 4). Hãy chọn một nút lệnh bên dưới để thiết lập.';
+                telemetrySignal.textContent = 'CUSTOM_RAW';
+            }
+
+            // Highlight active command button
+            highlightActiveButton(val);
+        }
+
+        function highlightActiveButton(activeVal) {
+            [4, 3, 2, 1].forEach(lvl => {
+                const btn = document.getElementById(`btn-level-${lvl}`);
+                if (!btn) return;
+                
+                // Remove active ring classes
+                btn.classList.remove('ring-2', 'ring-white', 'ring-offset-2', 'ring-offset-slate-950', 'scale-[1.01]');
+                
+                if (lvl === activeVal) {
+                    btn.classList.add('ring-2', 'ring-white', 'ring-offset-2', 'ring-offset-slate-950', 'scale-[1.01]');
+                }
+            });
+        }
+
+        function updateConnectionState(isOnline) {
+            const badge = document.getElementById('connectionBadge');
+            const dot = document.getElementById('connDot');
+            const text = document.getElementById('connText');
+
+            if (isOnline) {
+                badge.className = 'px-3 py-2 rounded-xl bg-emerald-950/60 border border-emerald-500/40 flex items-center gap-2 transition-colors';
+                dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]';
+                text.className = 'font-mono text-xs font-semibold text-emerald-300 tracking-wide';
+                text.textContent = 'CONNECTED';
+            } else {
+                badge.className = 'px-3 py-2 rounded-xl bg-rose-950/70 border border-rose-500/50 flex items-center gap-2 transition-colors';
+                dot.className = 'w-2.5 h-2.5 rounded-full bg-rose-500 shadow-[0_0_8px_#f43f5e] animate-ping';
+                text.className = 'font-mono text-xs font-semibold text-rose-300 tracking-wide';
+                text.textContent = 'OFFLINE / ERR';
+            }
+        }
+
+        function setButtonsDisabled(disabled) {
+            [4, 3, 2, 1].forEach(lvl => {
+                const btn = document.getElementById(`btn-level-${lvl}`);
+                if (btn) {
+                    btn.disabled = disabled;
+                    btn.style.opacity = disabled ? '0.65' : '1';
+                    btn.style.cursor = disabled ? 'wait' : 'pointer';
+                }
+            });
+        }
+
+        // ==========================================
+        // TERMINAL CONSOLE LOGS
+        // ==========================================
+        function addLog(message, type = 'info') {
+            const terminal = document.getElementById('terminalOutput');
+            const entry = document.createElement('div');
+            const timestamp = getFormattedTime(true);
+
+            let badgeHtml = '';
+            let msgColor = 'text-slate-300';
+
+            switch (type) {
+                case 'success':
+                    badgeHtml = '<span class="text-emerald-400 font-bold">[SUCCESS]</span>';
+                    msgColor = 'text-emerald-200';
+                    break;
+                case 'error':
+                    badgeHtml = '<span class="text-rose-400 font-bold">[ERROR]</span>';
+                    msgColor = 'text-rose-300';
+                    break;
+                case 'pending':
+                    badgeHtml = '<span class="text-amber-400 font-bold">[TX_SEND]</span>';
+                    msgColor = 'text-amber-200';
+                    break;
+                default:
+                    badgeHtml = '<span class="text-cyan-400 font-bold">[SYSTEM]</span>';
+                    msgColor = 'text-slate-300';
+            }
+
+            entry.className = 'flex items-start gap-2 leading-relaxed border-b border-slate-800/40 pb-1.5';
+            entry.innerHTML = `
+                <span class="text-slate-500 shrink-0 select-none">${timestamp}</span>
+                <span class="shrink-0">${badgeHtml}</span>
+                <span class="${msgColor} break-all">${escapeHtml(message)}</span>
+            `;
+
+            terminal.appendChild(entry);
+            terminal.scrollTop = terminal.scrollHeight;
+        }
+
+        function clearLogs() {
+            const terminal = document.getElementById('terminalOutput');
+            terminal.innerHTML = '';
+            addLog('Đã xóa bộ nhớ đệm nhật ký hoạt động.', 'info');
+        }
+
+        // ==========================================
+        // UTILITIES (CLOCK, CLIPBOARD, TOASTS)
+        // ==========================================
+        function getFormattedTime(includeMs = false) {
+            const now = new Date();
+            const h = String(now.getHours()).padStart(2, '0');
+            const m = String(now.getMinutes()).padStart(2, '0');
+            const s = String(now.getSeconds()).padStart(2, '0');
+            if (includeMs) {
+                const ms = String(now.getMilliseconds()).padStart(3, '0');
+                return `${h}:${m}:${s}.${ms}`;
+            }
+            return `${h}:${m}:${s}`;
+        }
+
+        function startLiveClock() {
+            const clockEl = document.getElementById('liveClock');
+            const update = () => {
+                if (clockEl) clockEl.textContent = getFormattedTime();
+            };
+            update();
+            setInterval(update, 1000);
+        }
+
+        function copyEndpoint() {
+            const tempInput = document.createElement('input');
+            tempInput.value = DATABASE_URL;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            try {
+                document.execCommand('copy');
+                showToast('Đã sao chép URL Firebase Endpoint vào khay nhớ tạm!', 'cyan');
+            } catch (err) {
+                showToast('Không thể sao chép tự động.', 'rose');
+            }
+            document.body.removeChild(tempInput);
+        }
+
+        function showToast(message, color = 'cyan') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+
+            const colorStyles = {
+                rose: 'bg-rose-950/95 border-rose-500 text-rose-100 shadow-[0_0_20px_rgba(255,42,95,0.4)]',
+                amber: 'bg-amber-950/95 border-amber-500 text-amber-100 shadow-[0_0_20px_rgba(245,158,11,0.4)]',
+                sky: 'bg-sky-950/95 border-sky-400 text-sky-100 shadow-[0_0_20px_rgba(56,189,248,0.4)]',
+                emerald: 'bg-emerald-950/95 border-emerald-500 text-emerald-100 shadow-[0_0_20px_rgba(16,185,129,0.4)]',
+                cyan: 'bg-slate-900/95 border-cyan-400 text-cyan-100 shadow-[0_0_20px_rgba(0,243,255,0.35)]'
+            };
+
+            const icons = {
+                rose: 'fa-radiation text-rose-400',
+                amber: 'fa-triangle-exclamation text-amber-400',
+                sky: 'fa-bell text-sky-400',
+                emerald: 'fa-shield-halved text-emerald-400',
+                cyan: 'fa-circle-info text-cyan-400'
+            };
+
+            const style = colorStyles[color] || colorStyles.cyan;
+            const icon = icons[color] || icons.cyan;
+
+            toast.className = `pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-xl border backdrop-blur-md text-xs sm:text-sm font-medium transform transition-all duration-300 translate-y-2 opacity-0 ${style}`;
+            toast.innerHTML = `
+                <i class="fa-solid ${icon} text-base shrink-0"></i>
+                <span class="leading-snug">${escapeHtml(message)}</span>
+            `;
+
+            container.appendChild(toast);
+
+            // Trigger entrance animation
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-y-2', 'opacity-0');
+            });
+
+            // Auto dismiss after 3.2s
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 3200);
+        }
+
+        function escapeHtml(str) {
+            const div = document.createElement('div');
+            div.textContent = str;
+            return div.innerHTML;
+        }
+
+        // ==========================================
+        // INITIALIZATION ON LOAD
+        // ==========================================
+        window.addEventListener('DOMContentLoaded', () => {
+            startLiveClock();
+            addLog('Khởi tạo giao diện AEGIS Command Center hoàn tất.', 'info');
+            fetchCurrentStatus(false);
+        });
     </script>
 </body>
 </html>
